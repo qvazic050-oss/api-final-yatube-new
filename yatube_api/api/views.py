@@ -4,9 +4,9 @@ from django.shortcuts import get_object_or_404
 from rest_framework import filters, mixins, permissions, viewsets
 from rest_framework.pagination import LimitOffsetPagination
 
-from posts.models import Follow, Group, Post
+from posts.models import Group, Post
 
-from .permissions import IsAuthorOrReadOnly
+from .permissions import IsAuthenticatedAuthorOrReadOnly
 from .serializers import (
     CommentSerializer,
     FollowSerializer,
@@ -18,10 +18,7 @@ from .serializers import (
 class AuthorModelViewSet(viewsets.ModelViewSet):
     """Базовый вьюсет объектов с автором."""
 
-    permission_classes = (
-        permissions.IsAuthenticatedOrReadOnly,
-        IsAuthorOrReadOnly,
-    )
+    permission_classes = (IsAuthenticatedAuthorOrReadOnly,)
 
 
 class PostViewSet(AuthorModelViewSet):
@@ -45,7 +42,7 @@ class CommentViewSet(AuthorModelViewSet):
         """Получить публикацию или вернуть ошибку 404."""
         return get_object_or_404(
             Post,
-            pk=self.kwargs['post_id'],
+            pk=self.kwargs.get('post_id'),
         )
 
     def get_queryset(self):
@@ -65,7 +62,6 @@ class GroupViewSet(viewsets.ReadOnlyModelViewSet):
 
     queryset = Group.objects.all()
     serializer_class = GroupSerializer
-    permission_classes = (permissions.AllowAny,)
 
 
 class FollowViewSet(
@@ -82,9 +78,10 @@ class FollowViewSet(
 
     def get_queryset(self):
         """Получить подписки текущего пользователя."""
-        return Follow.objects.filter(
-            user=self.request.user,
-        ).select_related('user', 'following')
+        return self.request.user.subscriptions.select_related(
+            'user',
+            'following',
+        )
 
     def perform_create(self, serializer):
         """Создать подписку от имени текущего пользователя."""

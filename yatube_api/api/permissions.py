@@ -3,12 +3,14 @@
 from rest_framework import permissions
 
 
-class IsAuthorOrReadOnly(permissions.BasePermission):
-    """Разрешить изменение объекта только его автору."""
+class IsAuthenticatedAuthorOrReadOnly(
+    permissions.IsAuthenticatedOrReadOnly
+):
+    """Разрешить изменение объекта только аутентифицированному автору."""
 
-    def has_object_permission(self, request, view, obj):
-        """Проверить права доступа к объекту."""
+    def has_object_permission(self, request, view, authored_object):
+        """Проверить права доступа к объекту с автором."""
         return (
             request.method in permissions.SAFE_METHODS
-            or obj.author == request.user
+            or authored_object.author == request.user
         )

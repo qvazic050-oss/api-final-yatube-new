@@ -59,12 +59,7 @@ class GroupSerializer(serializers.ModelSerializer):
         """Настройки сериализатора сообществ."""
 
         model = Group
-        fields = (
-            'id',
-            'title',
-            'slug',
-            'description',
-        )
+        fields = '__all__'
 
 
 class FollowSerializer(serializers.ModelSerializer):
@@ -93,10 +88,10 @@ class FollowSerializer(serializers.ModelSerializer):
             ),
         )
 
-    def validate_following(self, value):
+    def validate_following(self, following_user):
         """Проверить отсутствие подписки на самого себя."""
-        if self.context['request'].user == value:
+        if self.context['request'].user == following_user:
             raise serializers.ValidationError(
                 'Нельзя подписаться на самого себя.'
             )
-        return value
+        return following_user

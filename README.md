@@ -205,3 +205,8 @@ GET `/api/v1/follow/?search=username`
 `flake8`
 
 Проект разработан в рамках обучения на курсе «Python-разработчик» Яндекс Практикума.
+## Автор
+
+Олег Кузьменко
+
+GitHub: [qvazic050-oss](https://github.com/qvazic050-oss)

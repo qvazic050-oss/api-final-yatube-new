@@ -6,32 +6,57 @@ from django.db import models
 User = get_user_model()
 
 
+class AuthoredTextModel(models.Model):
+    """Абстрактная модель текста с автором."""
+
+    text = models.TextField('Текст')
+    author = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='%(class)ss',
+        verbose_name='Автор',
+    )
+
+    class Meta:
+        """Настройки абстрактной модели."""
+
+        abstract = True
+
+
 class Group(models.Model):
     """Модель сообщества."""
 
-    title = models.CharField(max_length=200)
-    slug = models.SlugField(max_length=50, unique=True)
-    description = models.TextField()
+    title = models.CharField(
+        'Название',
+        max_length=200,
+    )
+    slug = models.SlugField(
+        'Идентификатор',
+        max_length=50,
+        unique=True,
+    )
+    description = models.TextField('Описание')
+
+    class Meta:
+        """Настройки модели сообщества."""
+
+        verbose_name = 'Сообщество'
+        verbose_name_plural = 'Сообщества'
 
     def __str__(self):
         """Вернуть название сообщества."""
         return self.title
 
 
-class Post(models.Model):
+class Post(AuthoredTextModel):
     """Модель публикации."""
 
-    text = models.TextField()
     pub_date = models.DateTimeField(
         'Дата публикации',
         auto_now_add=True,
     )
-    author = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE,
-        related_name='posts',
-    )
     image = models.ImageField(
+        'Изображение',
         upload_to='posts/',
         null=True,
         blank=True,
@@ -40,34 +65,42 @@ class Post(models.Model):
         Group,
         on_delete=models.SET_NULL,
         related_name='posts',
+        verbose_name='Сообщество',
         null=True,
         blank=True,
     )
+
+    class Meta:
+        """Настройки модели публикации."""
+
+        verbose_name = 'Публикация'
+        verbose_name_plural = 'Публикации'
 
     def __str__(self):
         """Вернуть текст публикации."""
         return self.text
 
 
-class Comment(models.Model):
+class Comment(AuthoredTextModel):
     """Модель комментария."""
 
-    author = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE,
-        related_name='comments',
-    )
     post = models.ForeignKey(
         Post,
         on_delete=models.CASCADE,
         related_name='comments',
+        verbose_name='Публикация',
     )
-    text = models.TextField()
     created = models.DateTimeField(
         'Дата добавления',
         auto_now_add=True,
         db_index=True,
     )
+
+    class Meta:
+        """Настройки модели комментария."""
+
+        verbose_name = 'Комментарий'
+        verbose_name_plural = 'Комментарии'
 
 
 class Follow(models.Model):
@@ -77,16 +110,20 @@ class Follow(models.Model):
         User,
         on_delete=models.CASCADE,
         related_name='subscriptions',
+        verbose_name='Подписчик',
     )
     following = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
         related_name='subscribers',
+        verbose_name='Автор подписки',
     )
 
     class Meta:
-        """Ограничения модели подписки."""
+        """Настройки модели подписки."""
 
+        verbose_name = 'Подписка'
+        verbose_name_plural = 'Подписки'
         constraints = [
             models.UniqueConstraint(
                 fields=('user', 'following'),
